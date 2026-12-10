@@ -1,0 +1,38 @@
+{
+  "name": "dub-web",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "desktop:dev": "vite build && electron .",
+    "desktop": "electron .",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test tests/*.test.mjs",
+    "desktop:check": "node --check electron/main.mjs && node --check electron/core.mjs && node --check electron/preload.cjs && node --check electron/guide.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "electron": "^39.0.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "eslint": "^9.25.0",
+    "@eslint/js": "^9.25.0",
+    "typescript-eslint": "^8.31.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0"
+  }
+}
