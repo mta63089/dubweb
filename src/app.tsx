@@ -436,7 +436,7 @@ function App() {
         </nav>
         <div className='sidebar-foot'>
           <span className='small-dot' /> Local workspace{" "}
-          <span className='version'>v0.2.0</span>
+          <span className='version'>v0.3.0</span>
         </div>
       </aside>
       <main className='main' inert={create}>

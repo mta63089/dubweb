@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Floating ghost companion
+
+- Replaced the lavender spider with a coral ghost with a web-patterned hem, including matching static SVG and PNG application icons.
+- Added layered vector animations for hovering, blinking, thinking, typing, greeting, success and concern, driven by the actual workspace and assistant state.
+- Replaced the docked assistant tile with a transparent, draggable overlay. It remembers its position locally, clamps to the window, offers keyboard movement and a reset, and anchors chat on the side with more room. Routine tips fade after ten seconds; approval and failure notices remain until dismissed.
+- Updated the setup wizard to use the animated character and honor reduced-motion preferences. Preserved the existing development, chat and project workflows.
+- Added geometry tests for persisted coordinates, drag clamping and chat placement. Full Electron rendering and live Codex interaction still require local verification.
+
 ## 0.2.0 — Guided studio and Tangle
 
 - Replaced the crowded creation dialog with an animated idea → name → stack → folder flow, optional stack fine-tuning and explicit local fallbacks when AI is unavailable or skipped.

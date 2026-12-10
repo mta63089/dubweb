@@ -5,33 +5,15 @@ import {
   ChevronDown,
   FolderOpen,
   LoaderCircle,
-  MessageCircle,
   Plus,
-  Send,
   Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import logo from "../assets/spider.svg";
-import type {
-  Discovery,
-  DubAPI,
-  GuideMessage,
-  Profile,
-  Project,
-  StackChoice,
-  State,
-} from "./types";
+import { Mascot } from "./mascot";
+import type { Discovery, DubAPI, Profile, StackChoice } from "./types";
 import { defaultProfile } from "./types";
-export function Mascot({ className = "" }: { className?: string }) {
-  return (
-    <span
-      aria-hidden='true'
-      className={`mascot ${className}`}
-      style={{ backgroundImage: `url(${logo})` }}
-    />
-  );
-}
+export { Companion } from "./companion";
 function Waiting({ text }: { text: string }) {
   return (
     <div className='guide-wait' role='status'>
@@ -350,7 +332,10 @@ export function ProjectWizard({
         <div className='wizard-content'>
           <aside className='wizard-companion'>
             <div className='companion-orbit'>
-              <Mascot className={pending ? "thinking" : ""} />
+              <Mascot
+                animated
+                mood={pending || working ? "thinking" : "chat"}
+              />
             </div>
             <div className='wizard-bubble'>
               <span className='guide-name'>
@@ -769,196 +754,6 @@ export function ProjectWizard({
           )}
         </footer>
       </div>
-    </div>
-  );
-}
-export function Companion({
-  api,
-  project,
-  section,
-  busy,
-  onQueue,
-}: {
-  api: DubAPI;
-  project?: Project;
-  section: string;
-  busy: State["busy"];
-  onQueue: () => void;
-}) {
-  const [open, setOpen] = useState(false),
-    [dismissed, setDismissed] = useState(""),
-    [messages, setMessages] = useState<GuideMessage[]>([]),
-    [draft, setDraft] = useState(""),
-    [asking, setAsking] = useState(false),
-    [error, setError] = useState("");
-  const bottom = useRef<HTMLDivElement>(null);
-  const phase = busy?.projectId === project?.id ? busy?.phase : undefined;
-  const waiting = project?.tasks.find((t) => t.status === "approval"),
-    failed = project?.tasks.find((t) =>
-      ["failed", "interrupted"].includes(t.status),
-    );
-  const tip = phase
-    ? ((
-        {
-          development: "I’m working on the current directive.",
-          verification: "I’m running your project checks.",
-          review: "I’m reviewing the changes before approval.",
-          repair: "A check didn’t pass. I’m trying to fix it.",
-          preflight: "I’m checking that the workspace is ready.",
-        } as Record<string, string>
-      )[phase] ?? `I’m working through ${phase}.`)
-    : waiting
-      ? "The changes are ready for your review."
-      : failed
-        ? "A task needs attention. Ask me about the failure."
-        : !project
-          ? "I can help you get a new website started."
-          : ((
-              {
-                overview: "Ask me what to work on next.",
-                queue:
-                  "Describe the outcome you want. The queue handles implementation.",
-                preview:
-                  "Try different viewport sizes before approving a layout.",
-                files: "I can explain the detected tools and scripts.",
-                cms: "Content can be managed here without changing site code.",
-                settings: "Your stack preferences guide each development run.",
-              } as Record<string, string>
-            )[section] ?? "Ask me about this workspace.");
-  const tipKey = `${project?.id ?? "none"}:${section}:${phase ?? ""}:${waiting?.id ?? ""}:${failed?.id ?? ""}`;
-  useEffect(() => {
-    if (open) bottom.current?.scrollIntoView({ block: "nearest" });
-  }, [open, messages, asking]);
-  async function ask(text: string) {
-    if (!text.trim() || asking) return;
-    const next: GuideMessage[] = [
-      ...messages,
-      { role: "user", text: text.trim() },
-    ];
-    setMessages(next);
-    setDraft("");
-    setAsking(true);
-    setError("");
-    try {
-      const result = await api.guide({
-        kind: "chat",
-        projectId: project?.id,
-        section,
-        messages: next,
-      });
-      setMessages([
-        ...next,
-        { role: "assistant", text: result.answer || "No answer returned." },
-      ]);
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setAsking(false);
-    }
-  }
-  return (
-    <div className='companion-dock'>
-      {open ? (
-        <section className='companion-chat' aria-label='Chat with Tangle'>
-          <header>
-            <Mascot />
-            <div>
-              <strong>Tangle</strong>
-              <small>Workspace companion</small>
-            </div>
-            <button
-              className='icon-button'
-              aria-label='Minimize assistant'
-              onClick={() => setOpen(false)}
-            >
-              <X size={19} />
-            </button>
-          </header>
-          <div className='chat-content'>
-            <div className='chat-message assistant'>{tip}</div>
-            {messages.map((m, i) => (
-              <div className={`chat-message ${m.role}`} key={i}>
-                {m.text}
-              </div>
-            ))}
-            {asking && <Waiting text='Thinking…' />}
-            {error && (
-              <div className='wizard-error' role='alert'>
-                {error}
-              </div>
-            )}
-            {!messages.length && (
-              <div className='chat-starters'>
-                {["What should I do next?", "Explain my current stack"].map(
-                  (q) => (
-                    <button
-                      disabled={asking}
-                      key={q}
-                      onClick={() => void ask(q)}
-                    >
-                      {q}
-                    </button>
-                  ),
-                )}
-              </div>
-            )}
-            <div ref={bottom} />
-          </div>
-          <form
-            className='chat-input'
-            onSubmit={(e) => {
-              e.preventDefault();
-              void ask(draft);
-            }}
-          >
-            <input
-              aria-label='Ask Tangle'
-              placeholder='Ask me about this project…'
-              value={draft}
-              maxLength={2500}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-            <button
-              aria-label='Send question'
-              disabled={asking || !draft.trim()}
-            >
-              <Send size={17} />
-            </button>
-          </form>
-          {project && (
-            <button className='chat-queue' onClick={onQueue}>
-              Open development queue <ArrowRight size={13} />
-            </button>
-          )}
-        </section>
-      ) : (
-        dismissed !== tipKey && (
-          <div className='companion-tip'>
-            <button className='tip-text' onClick={() => setOpen(true)}>
-              {tip}
-            </button>
-            <button
-              className='icon-button'
-              aria-label='Dismiss tip'
-              onClick={() => setDismissed(tipKey)}
-            >
-              <X size={13} />
-            </button>
-          </div>
-        )
-      )}
-      <button
-        className={`companion-avatar ${phase || asking ? "active" : ""}`}
-        aria-label={open ? "Minimize Tangle" : "Chat with Tangle"}
-        title='Tangle · web companion'
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Mascot />
-        <span>
-          <MessageCircle size={12} />
-        </span>
-      </button>
     </div>
   );
 }

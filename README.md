@@ -2,7 +2,7 @@
 
 A local-first, AI-assisted website development workbench in the dub suite. Build and iterate on actual websites with Codex, inspect local previews, run verification and repairs, and explicitly approve changes.
 
-**Current release:** 0.2.0 · [Changelog](CHANGELOG.md)
+**Current release:** 0.3.0 · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -44,12 +44,12 @@ For day-to-day app development, `pnpm desktop:dev` rebuilds the renderer and lau
 | Content studio | Local draft/published Markdown entries, unique slugs, explicit JSON export, optional agent directive to integrate content into the website |
 | Guided creation | Animated four-step wizard, contextual Codex name and stack suggestions, local fallback, optional manual fine-tuning |
 | Repository discovery | Read-only package/config detection, AI interpretation of bounded metadata, one question if needed |
-| Companion | Tangle mascot, contextual phase/status tips, dismissible bubble and on-demand project-aware Codex chat |
-| Branding | New lavender spider mascot SVG and PNG, window/taskbar icon, warm off-white workspace with lavender accents |
+| Companion | Floating animated Tangle ghost, draggable position, contextual phase/status tips, dismissible bubble and on-demand project-aware Codex chat |
+| Branding | Coral web-ghost mascot SVG and PNG, matching window/taskbar icon, warm off-white workspace with lavender accents |
 
 ## Meet Tangle
 
-Tangle is the visual face of the development workflow. Its status messages reflect the selected project's current phase, pending reviews and failures. Click the mascot to open a small chat panel; minimize it or dismiss its tip when you want more space. The conversation is scoped to the selected project and is retained while that companion instance is mounted, not across app restarts or project switches.
+Tangle is the visual face of the development workflow. Its status messages reflect the selected project's current phase, pending reviews and failures. Click the floating ghost to open or close a small chat panel, or drag it to another part of the workspace. Its position is remembered on this device. With keyboard focus on the ghost, use arrow keys to move it, Home to restore the bottom-right corner, or Enter/Space to toggle chat. The reset-position button in chat also restores the default. Routine tips disappear after ten seconds, while pending approval or failure tips remain until dismissed. Its expressions follow actual development and assistant activity; reduced-motion preferences disable animation. The conversation is scoped to the selected project and is retained while that companion instance is mounted, not across app restarts or project switches.
 
 Chat is advisory, not a continuation of the active development CLI thread. It receives a bounded project profile, recent task reports/feedback, and the recent conversation; it does not receive the complete repository, raw activity log or environment files. Recommendations and chat use separate read-only Codex calls in a temporary directory, with a 90-second timeout; a single advisory call can be active at a time. They may use account quota independently of the development-run soft limit. Successful project chat usage is added to the project's reported token total. To make actual changes, use the development queue. Imported repository discovery is intentionally limited to root metadata and common layout signals; complex monorepos and non-Node projects may need clarification or adapters. Project metadata and chat context are sent through your Codex account, so avoid putting secrets in briefs, task reports or chat.
 
@@ -76,4 +76,4 @@ tests/            Dependency-free Node tests for controller helpers
 
 ### Release validation
 
-The release was generated in an environment without npm registry access, Electron, or an authenticated local Codex CLI. The 17 dependency-free controller and guide tests, Electron source syntax checks, and TypeScript syntax transpilation passed. Full dependency installation, TypeScript typechecking, ESLint, Vite build, GUI and live Codex integration must be verified locally. There is no generated lockfile; commit `pnpm-lock.yaml` after a successful first installation.
+The release was generated in an environment without npm registry access, Electron, or an authenticated local Codex CLI. The 17 controller and guide tests, three companion geometry tests, Electron source syntax checks, and TypeScript syntax transpilation passed. Full dependency installation, TypeScript typechecking, ESLint, Vite build, GUI and live Codex integration must be verified locally. The patch does not alter dependencies or the existing lockfile.
